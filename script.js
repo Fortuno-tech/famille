@@ -3,6 +3,9 @@ const PIN_SECRET = "123456";
 const SARANY_ISAM_BOLANA = 2000;
 let myChart = null; // Hitahirizana ny graphe
 let members = []; // Hozakain'ny Firebase ny fenoina eto
+//grrr
+let currentAnnouncement = null;
+let announcements = [];
 
 // 1. MIANDRY NY FIREBASE HO VONONA
 // Satria "type=module" ny any amin'ny HTML, miandry kely isika vao manomboka
@@ -33,6 +36,32 @@ function initFirebaseSync() {
       console.error("Fahadisoana tamin'ny Firestore:", error);
     },
   );
+  //grrr
+  const announcementRef = window.fs.doc(window.db, "settings", "announcement");
+
+  window.fs.onSnapshot(announcementRef, (docSnap) => {
+    if (docSnap.exists()) {
+      currentAnnouncement = docSnap.data();
+      renderAnnouncement();
+    }
+  });
+
+  const announcementsQuery = window.fs.collection(window.db, "announcements");
+
+  window.fs.onSnapshot(announcementsQuery, (snapshot) => {
+    announcements = [];
+
+    snapshot.forEach((doc) => {
+      announcements.push({
+        id: doc.id,
+        ...doc.data(),
+      });
+    });
+
+    announcements.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    renderAnnouncements();
+  });
 }
 
 // 3. Fampisehoana ny data (Dashboard + Admin)
@@ -309,4 +338,118 @@ function toggleTheme() {
     icon.setAttribute("data-lucide", "moon");
   }
   lucide.createIcons(); // Pour rafraîchir l'icône soleil/lune
+}
+
+//bhg
+function renderAnnouncement() {
+  const box = document.getElementById("announcementBox");
+
+  if (!box) return;
+
+  if (!currentAnnouncement) {
+    box.classList.add("hidden");
+    return;
+  }
+
+  document.getElementById("announcementText").innerText =
+    currentAnnouncement.message;
+
+  document.getElementById("announcementDate").innerText =
+    "Publié le : " + new Date(currentAnnouncement.createdAt).toLocaleString();
+
+  box.classList.remove("hidden");
+}
+
+async function saveAnnouncement() {
+  const message = document.getElementById("announcementInput").value.trim();
+
+  if (!message) return;
+
+  try {
+    await window.fs.addDoc(window.fs.collection(window.db, "announcements"), {
+      message,
+      createdAt: new Date().toISOString(),
+    });
+
+    document.getElementById("announcementInput").value = "";
+
+    alert("Annonce publiée !");
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+//
+function renderAnnouncements() {
+  const list = document.getElementById("announcementList");
+
+  const badge = document.getElementById("announcementBadge");
+
+  if (!list || !badge) return;
+
+  badge.innerText = announcements.length;
+
+  if (announcements.length > 0) {
+    badge.classList.remove("hidden");
+  } else {
+    badge.classList.add("hidden");
+  }
+
+  list.innerHTML = "";
+
+  announcements.forEach((a) => {
+    list.innerHTML += `
+<div class="border rounded-xl p-4">
+
+    <div class="flex justify-between items-start gap-3">
+
+        <div>
+            <p class="font-medium">
+                ${a.message}
+            </p>
+
+            <small class="text-slate-500">
+                ${new Date(a.createdAt).toLocaleString()}
+            </small>
+        </div>
+
+        <button
+            onclick="deleteAnnouncement('${a.id}')"
+            class="p-2 bg-rose-100 text-rose-600 rounded-lg hover:bg-rose-600 hover:text-white transition"
+        >
+            🗑️
+        </button>
+
+    </div>
+
+</div>
+`;
+  });
+}
+
+function openAnnouncementModal() {
+  document.getElementById("announcementModal").classList.remove("hidden");
+
+  document.getElementById("announcementModal").classList.add("flex");
+}
+
+function closeAnnouncementModal() {
+  document.getElementById("announcementModal").classList.add("hidden");
+
+  document.getElementById("announcementModal").classList.remove("flex");
+}
+
+//
+async function deleteAnnouncement(id) {
+  if (!confirm("Voulez-vous vraiment supprimer cette annonce ?")) {
+    return;
+  }
+
+  try {
+    await window.fs.deleteDoc(window.fs.doc(window.db, "announcements", id));
+  } catch (e) {
+    console.error(e);
+
+    alert("Erreur lors de la suppression.");
+  }
 }
