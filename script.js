@@ -1,11 +1,12 @@
 // --- CONFIGURATION ---
 const PIN_SECRET = "123456";
 const SARANY_ISAM_BOLANA = 2000;
-let myChart = null; // Hitahirizana ny graphe
+let myChart = null; // Hitahirizana ny graphe.fil
 let members = []; // Hozakain'ny Firebase ny fenoina eto
 //grrr
 let currentAnnouncement = null;
 let announcements = [];
+let isAdmin = false;
 
 // 1. MIANDRY NY FIREBASE HO VONONA
 // Satria "type=module" ny any amin'ny HTML, miandry kely isika vao manomboka
@@ -76,33 +77,47 @@ function renderData() {
   let totalCollected = 0;
   let fullPaidCount = 0;
   let monthlyTotals = new Array(12).fill(0);
+  const searchPublic =
+    document.getElementById("searchMember")?.value.toLowerCase() || "";
 
-  members.forEach((m) => {
-    const val = m.totalPaid || 0;
-    totalCollected += val;
-    if (val >= 24000) fullPaidCount++;
+  const searchAdmin =
+    document.getElementById("searchAdmin")?.value.toLowerCase() || "";
 
-    const monthsPaidCount = Math.min(12, Math.floor(val / SARANY_ISAM_BOLANA));
-    for (let i = 0; i < monthsPaidCount; i++)
-      monthlyTotals[i] += SARANY_ISAM_BOLANA;
+  members
+    .filter((m) => {
+      const matchPublic = m.name.toLowerCase().includes(searchPublic);
+      const matchAdmin = m.name.toLowerCase().includes(searchAdmin);
+      return matchPublic && matchAdmin;
+    })
+    .forEach((m) => {
+      const val = m.totalPaid || 0;
+      totalCollected += val;
+      if (val >= 24000) fullPaidCount++;
 
-    // --- Render Tabilao Public ---
-    let monthCells = "";
-    for (let i = 1; i <= 12; i++) {
-      monthCells += `<td class="p-2 text-center border-b border-slate-50">
+      const monthsPaidCount = Math.min(
+        12,
+        Math.floor(val / SARANY_ISAM_BOLANA),
+      );
+      for (let i = 0; i < monthsPaidCount; i++)
+        monthlyTotals[i] += SARANY_ISAM_BOLANA;
+
+      // --- Render Tabilao Public ---
+      let monthCells = "";
+      for (let i = 1; i <= 12; i++) {
+        monthCells += `<td class="p-2 text-center border-b border-slate-50">
                 <span class="inline-block w-2.5 h-2.5 rounded-full ${i <= monthsPaidCount ? "bg-emerald-500 shadow-sm" : "bg-slate-200"}"></span>
             </td>`;
-    }
+      }
 
-    publicTable.innerHTML += `
+      publicTable.innerHTML += `
             <tr class="hover:bg-slate-50 transition">
                 <td class="p-4 font-bold text-slate-700 border-b border-slate-50">${m.name}</td>
                 ${monthCells}
                 <td class="p-4 text-right font-black text-indigo-600 border-b border-slate-50">${val.toLocaleString()} Ar</td>
             </tr>`;
 
-    // --- Render Tabilao Admin ---
-    adminTable.innerHTML += `
+      // --- Render Tabilao Admin ---
+      adminTable.innerHTML += `
             <tr class="hover:bg-indigo-50/30 transition">
                 <td class="p-4 font-bold text-slate-800 border-b border-slate-100">${m.name}</td>
                 <td class="p-4 font-mono font-bold text-emerald-600 border-b border-slate-100">${val.toLocaleString()} Ar</td>
@@ -130,7 +145,7 @@ function renderData() {
 
 </td>
             </tr>`;
-  });
+    });
 
   // Update Stats & Graphe
   updateDashboardStats(totalCollected, fullPaidCount);
@@ -324,7 +339,11 @@ window.switchTab = (id) => {
 };
 
 window.checkAdminAccess = () => {
-  if (prompt("Admin PIN:") === PIN_SECRET) window.switchTab("admin");
+  if (prompt("Admin PIN:") === PIN_SECRET) {
+    isAdmin = true;
+    window.switchTab("admin");
+    renderAnnouncements();
+  }
 };
 function toggleTheme() {
   const body = document.documentElement;
@@ -358,6 +377,9 @@ function renderAnnouncement() {
     "Publié le : " + new Date(currentAnnouncement.createdAt).toLocaleString();
 
   box.classList.remove("hidden");
+  if (typeof lucide !== "undefined") {
+    lucide.createIcons();
+  }
 }
 
 async function saveAnnouncement() {
@@ -381,11 +403,10 @@ async function saveAnnouncement() {
 
 //
 function renderAnnouncements() {
-  const list = document.getElementById("announcementList");
-
+  const list = document.getElementById("announcementPageList");
   const badge = document.getElementById("announcementBadge");
 
-  if (!list || !badge) return;
+  if (!badge) return;
 
   badge.innerText = announcements.length;
 
@@ -395,61 +416,67 @@ function renderAnnouncements() {
     badge.classList.add("hidden");
   }
 
+  if (!list) return;
+
   list.innerHTML = "";
 
   announcements.forEach((a) => {
     list.innerHTML += `
-<div class="border rounded-xl p-4">
+<div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
 
-    <div class="flex justify-between items-start gap-3">
+  <div class="flex justify-between items-start gap-4">
 
-        <div>
-            <p class="font-medium">
-                ${a.message}
-            </p>
+    <div class="flex gap-3 flex-1">
 
-            <small class="text-slate-500">
-                ${new Date(a.createdAt).toLocaleString()}
-            </small>
-        </div>
+      <div class="w-12 h-12 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
+        <i data-lucide="bell-ring" class="w-6 h-6 text-amber-600"></i>
+      </div>
 
-        <button
-            onclick="deleteAnnouncement('${a.id}')"
-            class="p-2 bg-rose-100 text-rose-600 rounded-lg hover:bg-rose-600 hover:text-white transition"
-        >
-            🗑️
-        </button>
+      <div>
+        <h4 class="font-bold text-slate-800 mb-1">
+          Annonce officielle
+        </h4>
+
+        <p class="text-slate-700 leading-relaxed">
+          ${a.message}
+        </p>
+
+        <p class="text-xs text-slate-500 mt-3">
+          ${new Date(a.createdAt).toLocaleString()}
+        </p>
+      </div>
 
     </div>
+
+    ${
+      isAdmin
+        ? `
+      <button
+        onclick="deleteAnnouncement('${a.id}')"
+        class="p-2 bg-rose-100 text-rose-600 rounded-lg hover:bg-rose-600 hover:text-white transition"
+      >
+        <i data-lucide="trash-2" class="w-4 h-4"></i>
+      </button>
+    `
+        : ""
+    }
+
+  </div>
 
 </div>
 `;
   });
+  if (typeof lucide !== "undefined") {
+    lucide.createIcons();
+  }
 }
-
-function openAnnouncementModal() {
-  document.getElementById("announcementModal").classList.remove("hidden");
-
-  document.getElementById("announcementModal").classList.add("flex");
-}
-
-function closeAnnouncementModal() {
-  document.getElementById("announcementModal").classList.add("hidden");
-
-  document.getElementById("announcementModal").classList.remove("flex");
-}
-
 //
 async function deleteAnnouncement(id) {
-  if (!confirm("Voulez-vous vraiment supprimer cette annonce ?")) {
-    return;
-  }
+  if (!confirm("Supprimer cette annonce ?")) return;
 
   try {
     await window.fs.deleteDoc(window.fs.doc(window.db, "announcements", id));
   } catch (e) {
     console.error(e);
-
-    alert("Erreur lors de la suppression.");
   }
 }
