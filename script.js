@@ -7,6 +7,7 @@ let members = []; // Hozakain'ny Firebase ny fenoina eto
 let currentAnnouncement = null;
 let announcements = [];
 let isAdmin = false;
+let meetings = [];
 
 // 1. MIANDRY NY FIREBASE HO VONONA
 // Satria "type=module" ny any amin'ny HTML, miandry kely isika vao manomboka
@@ -62,6 +63,23 @@ function initFirebaseSync() {
     announcements.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
 
     renderAnnouncements();
+  });
+
+  const meetingsRef = window.fs.collection(window.db, "meetings");
+
+  window.fs.onSnapshot(meetingsRef, (snapshot) => {
+    meetings = [];
+
+    snapshot.forEach((doc) => {
+      meetings.push({
+        id: doc.id,
+        ...doc.data(),
+      });
+    });
+
+    meetings.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    renderMeetings();
   });
 }
 
@@ -343,6 +361,7 @@ window.checkAdminAccess = () => {
     isAdmin = true;
     window.switchTab("admin");
     renderAnnouncements();
+    renderMeetings();
   }
 };
 function toggleTheme() {
@@ -434,7 +453,7 @@ function renderAnnouncements() {
 
       <div>
         <h4 class="font-bold text-slate-800 mb-1">
-          Annonce officielle
+          Fanambarana  ofisialy
         </h4>
 
         <p class="text-slate-700 leading-relaxed">
@@ -476,6 +495,135 @@ async function deleteAnnouncement(id) {
 
   try {
     await window.fs.deleteDoc(window.fs.doc(window.db, "announcements", id));
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+//
+async function saveMeeting() {
+  const date = document.getElementById("meetingDate").value;
+
+  const time = document.getElementById("meetingTime").value;
+
+  const location = document.getElementById("meetingLocation").value.trim();
+
+  const message = document.getElementById("meetingMessage").value.trim();
+
+  if (!date || !time || !location || !message) {
+    alert("Veuillez compléter tous les champs");
+    return;
+  }
+
+  try {
+    await window.fs.addDoc(window.fs.collection(window.db, "meetings"), {
+      date,
+      time,
+      location,
+      message,
+      createdAt: new Date().toISOString(),
+    });
+
+    document.getElementById("meetingDate").value = "";
+    document.getElementById("meetingTime").value = "";
+    document.getElementById("meetingLocation").value = "";
+    document.getElementById("meetingMessage").value = "";
+
+    alert("Réunion publiée avec succès");
+  } catch (e) {
+    console.error(e);
+  }
+}
+//
+function renderMeetings() {
+  const list = document.getElementById("meetingPageList");
+
+  const badge = document.getElementById("meetingBadge");
+
+  if (!list || !badge) return;
+
+  badge.innerText = meetings.length;
+
+  if (meetings.length > 0) {
+    badge.classList.remove("hidden");
+  } else {
+    badge.classList.add("hidden");
+  }
+
+  list.innerHTML = "";
+
+  meetings.forEach((m) => {
+    list.innerHTML += `
+<div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+
+  <div class="flex gap-4">
+
+    <div
+      class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0"
+    >
+      <i data-lucide="calendar-days"
+         class="w-6 h-6 text-blue-600">
+      </i>
+    </div>
+
+    <div class="flex-1">
+
+      <h4 class="font-bold text-slate-800 text-lg">
+        Fivoriana
+      </h4>
+
+      <div class="mt-2 space-y-1">
+
+        <p class="text-blue-600 font-semibold">
+          📅 Daty : ${m.date}
+        </p>
+
+        <p class="text-emerald-600 font-semibold">
+          🕒 Ora : ${m.time}
+        </p>
+
+        <p class="text-amber-600 font-semibold">
+          📍 Toerana : ${m.location}
+        </p>
+
+      </div>
+
+      <div class="mt-3 text-slate-700">
+        ${m.message}
+      </div>
+
+      <p class="text-xs text-slate-500 mt-4">
+        Publié le :
+        ${new Date(m.createdAt).toLocaleString()}
+      </p>
+
+    </div>
+    
+  </div>
+${
+  isAdmin
+    ? `
+    <button
+  onclick="deleteMeeting('${m.id}')"
+  class="p-2 bg-rose-100 text-rose-600 rounded-lg hover:bg-rose-600 hover:text-white transition"
+  title="Supprimer"
+>
+  <i data-lucide="trash-2" class="w-4 h-4"></i>
+</button>
+`
+    : ""
+}
+</div>
+`;
+  });
+
+  lucide.createIcons();
+}
+async function deleteMeeting(id) {
+  if (!confirm("Supprimer cette réunion ?")) return;
+
+  try {
+    await window.fs.deleteDoc(window.fs.doc(window.db, "meetings", id));
   } catch (e) {
     console.error(e);
   }

@@ -101,6 +101,20 @@
         </h1>
         <div class="flex gap-4 font-medium">
           <button
+            onclick="switchTab('meetings')"
+            class="relative flex items-center gap-2 px-3 py-2 hover:bg-indigo-600 rounded-lg transition"
+          >
+            <i data-lucide="calendar-days" class="w-5 h-5"></i>
+            <span>Réunions</span>
+
+            <span
+              id="meetingBadge"
+              class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-xs min-w-[18px] h-[18px] rounded-full flex items-center justify-center"
+            >
+              0
+            </span>
+          </button>
+          <button
             onclick="switchTab('announcements')"
             class="relative flex items-center gap-2 px-3 py-2 hover:bg-indigo-600 rounded-lg transition"
           >
@@ -346,7 +360,7 @@
           class="bg-white p-6 rounded-2xl shadow-lg border-l-4 border-amber-500"
         >
           <h3 class="font-bold text-lg mb-4 text-amber-700">
-            📢 Publier une annonce
+            Amoka fanambarana
           </h3>
 
           <textarea
@@ -361,7 +375,67 @@
               onclick="saveAnnouncement()"
               class="bg-amber-500 text-white px-5 py-2 rounded-lg"
             >
-              Publier
+              Amoka
+            </button>
+          </div>
+        </div>
+        <div
+          class="bg-white p-6 rounded-2xl shadow-lg border-l-4 border-blue-500"
+        >
+          <h3 class="font-bold text-lg mb-4 text-blue-700">
+            Mandamina fivoriana
+          </h3>
+
+          <div class="grid md:grid-cols-2 gap-3">
+            <div>
+              <label class="block mb-1 font-medium"> Daty </label>
+
+              <input
+                type="date"
+                id="meetingDate"
+                class="w-full border p-3 rounded-lg"
+              />
+            </div>
+
+            <div>
+              <label class="block mb-1 font-medium"> Ora </label>
+
+              <input
+                type="time"
+                id="meetingTime"
+                class="w-full border p-3 rounded-lg"
+              />
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <label class="block mb-1 font-medium"> Toerana </label>
+
+            <input
+              type="text"
+              id="meetingLocation"
+              placeholder="Ex : Maison familiale"
+              class="w-full border p-3 rounded-lg"
+            />
+          </div>
+
+          <div class="mt-3">
+            <label class="block mb-1 font-medium"> Mombamomba </label>
+
+            <textarea
+              id="meetingMessage"
+              rows="4"
+              placeholder="Objet de la réunion..."
+              class="w-full border p-3 rounded-lg"
+            ></textarea>
+          </div>
+
+          <div class="mt-4 text-right">
+            <button
+              onclick="saveMeeting()"
+              class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700"
+            >
+              Amoka fivoriana
             </button>
           </div>
         </div>
@@ -398,11 +472,12 @@
           </table>
         </div>
       </div>
+
       <!-- SECTION ANNONCES -->
       <div id="announcements" class="tab-content space-y-6">
         <div class="flex justify-between items-center">
           <h2 class="text-2xl font-bold flex items-center gap-2">
-            📢 Annonces
+            Fanambarana
           </h2>
 
           <button
@@ -415,6 +490,26 @@
 
         <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6">
           <div id="announcementPageList" class="space-y-4"></div>
+        </div>
+      </div>
+      <!-- SECTION REUNIONS -->
+      <div id="meetings" class="tab-content space-y-6">
+        <div class="flex justify-between items-center">
+          <h2 class="text-2xl font-bold flex items-center gap-2">
+            <i data-lucide="calendar-days"></i>
+            Fivoriana
+          </h2>
+
+          <button
+            onclick="switchTab('public')"
+            class="text-slate-500 hover:text-indigo-600 underline text-sm"
+          >
+            Retour Dashboard
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-lg border border-slate-200 p-6">
+          <div id="meetingPageList" class="space-y-4"></div>
         </div>
       </div>
     </div>
