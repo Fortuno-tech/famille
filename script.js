@@ -4,11 +4,15 @@ const SARANY_ISAM_BOLANA = 2000;
 let myChart = null; // Hitahirizana ny graphe.fil
 let members = []; // Hozakain'ny Firebase ny fenoina eto
 //grrr
-let currentAnnouncement = null;
 let announcements = [];
 let isAdmin = false;
 let meetings = [];
+let previousAnnouncementId = null;
+let previousMeetingId = null;
+let toastTimeout = null;
 
+const ANNOUNCEMENT_KEY = "lastAnnouncementRead";
+const MEETING_KEY = "lastMeetingRead";
 // 1. MIANDRY NY FIREBASE HO VONONA
 // Satria "type=module" ny any amin'ny HTML, miandry kely isika vao manomboka
 const checkFirebase = setInterval(() => {
@@ -38,15 +42,6 @@ function initFirebaseSync() {
       console.error("Fahadisoana tamin'ny Firestore:", error);
     },
   );
-  //grrr
-  const announcementRef = window.fs.doc(window.db, "settings", "announcement");
-
-  window.fs.onSnapshot(announcementRef, (docSnap) => {
-    if (docSnap.exists()) {
-      currentAnnouncement = docSnap.data();
-      renderAnnouncement();
-    }
-  });
 
   const announcementsQuery = window.fs.collection(window.db, "announcements");
 
@@ -353,7 +348,22 @@ window.switchTab = (id) => {
   document
     .querySelectorAll(".tab-content")
     .forEach((t) => t.classList.remove("active"));
+
   document.getElementById(id).classList.add("active");
+
+  // ====== L'utilisateur lit les annonces ======
+  if (id === "announcements" && announcements.length) {
+    localStorage.setItem(ANNOUNCEMENT_KEY, announcements[0].id);
+
+    updateAnnouncementBadge();
+  }
+
+  // ====== L'utilisateur lit les réunions ======
+  if (id === "meetings" && meetings.length) {
+    localStorage.setItem(MEETING_KEY, meetings[0].id);
+
+    updateMeetingBadge();
+  }
 };
 
 window.checkAdminAccess = () => {
@@ -376,29 +386,6 @@ function toggleTheme() {
     icon.setAttribute("data-lucide", "moon");
   }
   lucide.createIcons(); // Pour rafraîchir l'icône soleil/lune
-}
-
-//bhg
-function renderAnnouncement() {
-  const box = document.getElementById("announcementBox");
-
-  if (!box) return;
-
-  if (!currentAnnouncement) {
-    box.classList.add("hidden");
-    return;
-  }
-
-  document.getElementById("announcementText").innerText =
-    currentAnnouncement.message;
-
-  document.getElementById("announcementDate").innerText =
-    "Publié le : " + new Date(currentAnnouncement.createdAt).toLocaleString();
-
-  box.classList.remove("hidden");
-  if (typeof lucide !== "undefined") {
-    lucide.createIcons();
-  }
 }
 
 async function saveAnnouncement() {
@@ -425,15 +412,21 @@ function renderAnnouncements() {
   const list = document.getElementById("announcementPageList");
   const badge = document.getElementById("announcementBadge");
 
+  //
+  if (
+    announcements.length &&
+    previousAnnouncementId &&
+    announcements[0].id !== previousAnnouncementId
+  ) {
+    showToast("announcement", "Nouvelle annonce", announcements[0].message);
+  }
+
+  if (announcements.length) {
+    previousAnnouncementId = announcements[0].id;
+  }
   if (!badge) return;
 
-  badge.innerText = announcements.length;
-
-  if (announcements.length > 0) {
-    badge.classList.remove("hidden");
-  } else {
-    badge.classList.add("hidden");
-  }
+  updateAnnouncementBadge();
 
   if (!list) return;
 
@@ -539,16 +532,20 @@ function renderMeetings() {
   const list = document.getElementById("meetingPageList");
 
   const badge = document.getElementById("meetingBadge");
-
-  if (!list || !badge) return;
-
-  badge.innerText = meetings.length;
-
-  if (meetings.length > 0) {
-    badge.classList.remove("hidden");
-  } else {
-    badge.classList.add("hidden");
+  //
+  if (
+    meetings.length &&
+    previousMeetingId &&
+    meetings[0].id !== previousMeetingId
+  ) {
+    showToast("meeting", "Nouvelle réunion", meetings[0].message);
   }
+
+  if (meetings.length) {
+    previousMeetingId = meetings[0].id;
+  }
+  if (!list || !badge) return;
+  updateMeetingBadge();
 
   list.innerHTML = "";
 
@@ -575,15 +572,15 @@ function renderMeetings() {
       <div class="mt-2 space-y-1">
 
         <p class="text-blue-600 font-semibold">
-          📅 Daty : ${m.date}
+          Daty : ${m.date}
         </p>
 
         <p class="text-emerald-600 font-semibold">
-          🕒 Ora : ${m.time}
+          Ora : ${m.time}
         </p>
 
         <p class="text-amber-600 font-semibold">
-          📍 Toerana : ${m.location}
+          Toerana : ${m.location}
         </p>
 
       </div>
@@ -619,6 +616,32 @@ ${
 
   lucide.createIcons();
 }
+
+function updateAnnouncementBadge() {
+  const badge = document.getElementById("announcementBadge");
+
+  const lastRead = localStorage.getItem(ANNOUNCEMENT_KEY);
+
+  if (announcements.length && announcements[0].id !== lastRead) {
+    badge.innerText = "1";
+    badge.classList.remove("hidden");
+  } else {
+    badge.classList.add("hidden");
+  }
+}
+
+function updateMeetingBadge() {
+  const badge = document.getElementById("meetingBadge");
+
+  const lastRead = localStorage.getItem(MEETING_KEY);
+
+  if (meetings.length && meetings[0].id !== lastRead) {
+    badge.innerText = "1";
+    badge.classList.remove("hidden");
+  } else {
+    badge.classList.add("hidden");
+  }
+}
 async function deleteMeeting(id) {
   if (!confirm("Supprimer cette réunion ?")) return;
 
@@ -627,4 +650,39 @@ async function deleteMeeting(id) {
   } catch (e) {
     console.error(e);
   }
+}
+
+//
+function showToast(type, title, message) {
+  const toast = document.getElementById("toastNotification");
+
+  document.getElementById("toastTitle").innerText = title;
+
+  document.getElementById("toastMessage").innerText = message;
+
+  const button = document.getElementById("toastButton");
+
+  if (type === "announcement") {
+    button.onclick = () => {
+      switchTab("announcements");
+      closeToast();
+    };
+  } else {
+    button.onclick = () => {
+      switchTab("meetings");
+      closeToast();
+    };
+  }
+
+  toast.classList.remove("hidden");
+
+  lucide.createIcons();
+
+  clearTimeout(toastTimeout);
+
+  toastTimeout = setTimeout(closeToast, 5000);
+}
+
+function closeToast() {
+  document.getElementById("toastNotification").classList.add("hidden");
 }

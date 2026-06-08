@@ -90,7 +90,35 @@
       }
     </style>
   </head>
+  <!-- Notification -->
+  <div
+    id="toastNotification"
+    class="fixed top-6 right-6 z-[9999] hidden w-96 bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden transition-all duration-300"
+  >
+    <div class="flex items-start gap-4 p-4">
+      <div
+        id="toastIcon"
+        class="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center"
+      >
+        <i data-lucide="bell-ring" class="text-indigo-600"></i>
+      </div>
 
+      <div class="flex-1">
+        <h3 id="toastTitle" class="font-bold text-slate-800"></h3>
+
+        <p id="toastMessage" class="text-sm text-slate-600 mt-1"></p>
+
+        <button
+          id="toastButton"
+          class="mt-3 text-indigo-600 font-semibold hover:underline"
+        >
+          Voir
+        </button>
+      </div>
+
+      <button onclick="closeToast()">✕</button>
+    </div>
+  </div>
   <body class="bg-slate-50 text-slate-900 min-h-screen font-sans">
     <!-- NAVIGATION -->
     <nav class="bg-indigo-700 text-white p-4 shadow-xl">
@@ -100,6 +128,13 @@
           <span class="text-indigo-300 font-normal">2026</span>
         </h1>
         <div class="flex gap-4 font-medium">
+          <button
+    onclick="switchTab('emergency')"
+    class="hover:text-indigo-200 transition flex items-center gap-2"
+>
+    <i data-lucide="shield-alert" class="w-5 h-5"></i>
+    Vonjy Taitra
+</button>
           <button
             onclick="switchTab('meetings')"
             class="relative flex items-center gap-2 px-3 py-2 hover:bg-indigo-600 rounded-lg transition"
@@ -233,8 +268,8 @@
             </div>
           </div>
 
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+          <div class="overflow-x-auto rounded-xl">
+            <table class="min-w-[1000px] w-full text-left border-collapse">
               <thead>
                 <tr class="text-[10px] uppercase text-slate-400 bg-slate-50">
                   <th class="p-4 border-b">Mpikambana</th>
@@ -512,6 +547,132 @@
           <div id="meetingPageList" class="space-y-4"></div>
         </div>
       </div>
+      <!-- SECTION VONJY TAITRA -->
+<div id="emergency" class="tab-content space-y-6">
+
+    <div class="flex justify-between items-center">
+
+        <h2 class="text-3xl font-bold flex items-center gap-3 text-red-600">
+            <i data-lucide="shield-alert"></i>
+            Vonjy Taitra
+        </h2>
+
+        <button
+            onclick="switchTab('public')"
+            class="text-slate-500 hover:text-indigo-600 underline text-sm">
+            Retour Dashboard
+        </button>
+
+    </div>
+
+    <p class="text-slate-500">
+        Ireto ny laharana maika azonao antsoina raha misy loza na tranga maika.
+    </p>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <!-- POMPIERS -->
+        <div class="bg-red-50 border-l-4 border-red-500 rounded-2xl shadow p-6">
+
+            <div class="flex items-center gap-4">
+
+                <div class="w-14 h-14 rounded-full bg-red-100 flex items-center justify-center">
+                    <i data-lucide="flame" class="text-red-600"></i>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-xl text-red-700">
+                        Pompiers
+                    </h3>
+
+                    <p class="text-slate-600">
+                        Service Incendie
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="mt-6">
+
+                <p class="text-2xl font-black text-red-600">
+                    034 68 062 05
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- POLICE -->
+
+        <div class="bg-blue-50 border-l-4 border-blue-500 rounded-2xl shadow p-6">
+
+            <div class="flex items-center gap-4">
+
+                <div class="w-14 h-14 rounded-full bg-blue-100 flex items-center justify-center">
+                    <i data-lucide="shield"></i>
+                </div>
+
+                <div>
+
+                    <h3 class="font-bold text-xl text-blue-700">
+                        Police
+                    </h3>
+
+                    <p class="text-slate-600">
+                        FIP - Police Nationale
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="mt-6">
+
+                <p class="text-2xl font-black text-blue-600">
+                    034 05 998 55
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- PHARMACIE -->
+
+        <div class="bg-emerald-50 border-l-4 border-emerald-500 rounded-2xl shadow p-6">
+
+            <div class="flex items-center gap-4">
+
+                <div class="w-14 h-14 rounded-full bg-emerald-100 flex items-center justify-center">
+                    <i data-lucide="cross"></i>
+                </div>
+
+                <div>
+
+                    <h3 class="font-bold text-xl text-emerald-700">
+                        Pharmacie du Levant
+                    </h3>
+
+                    <p class="text-slate-600">
+                        Rue Colbert - Centre Ville
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="mt-6 space-y-2">
+
+                <p class="font-bold text-lg text-emerald-600">
+                    Ouvert 24h / 24
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
     </div>
 
     <!-- FIREBASE INITIALIZATION -->
