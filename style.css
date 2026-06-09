@@ -1,5 +1,6 @@
 /* Fandrindrana ankapobeny */
 body {
+    padding-top: max(16px, env(safe-area-inset-top));
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     letter-spacing: -0.01em;
 }
