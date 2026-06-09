@@ -134,28 +134,37 @@ function renderData() {
             <tr class="hover:bg-indigo-50/30 transition">
                 <td class="p-4 font-bold text-slate-800 border-b border-slate-100">${m.name}</td>
                 <td class="p-4 font-mono font-bold text-emerald-600 border-b border-slate-100">${val.toLocaleString()} Ar</td>
-                <td class="p-4 flex justify-end gap-2 border-b border-slate-100">
+                <td class="p-4 border-b border-slate-100">
+
+<div
+class="
+flex
+flex-col
+sm:flex-row
+items-end
+gap-2
+">
 
     <button onclick="openEditModal('${m.id}')" 
-        class="p-2 bg-blue-500 text-white rounded-lg shadow-sm hover:scale-110 transition">
+        class="p-3 min-w-[44px] bg-blue-500 text-white rounded-lg shadow-sm hover:scale-110 transition">
         <i data-lucide="pencil" class="w-4"></i>
     </button>
 
     <button onclick="updatePayment('${m.id}', ${SARANY_ISAM_BOLANA})" 
-        class="p-2 bg-emerald-500 text-white rounded-lg shadow-sm hover:scale-110 transition">
+        class="p-3 min-w-[44px] bg-emerald-500 text-white rounded-lg shadow-sm hover:scale-110 transition">
         <i data-lucide="plus-circle" class="w-4"></i>
     </button>
 
     <button onclick="updatePayment('${m.id}', -${SARANY_ISAM_BOLANA})" 
-        class="p-2 bg-amber-500 text-white rounded-lg shadow-sm hover:scale-110 transition">
+        class="p-3 min-w-[44px] bg-amber-500 text-white rounded-lg shadow-sm hover:scale-110 transition">
         <i data-lucide="minus-circle" class="w-4"></i>
     </button>
 
     <button onclick="openDeleteModal('${m.id}')"
-    class="p-2 bg-rose-100 text-rose-600 rounded-lg hover:bg-rose-600 hover:text-white transition">
+    class="p-3 min-w-[44px] bg-rose-100 text-rose-600 rounded-lg hover:bg-rose-600 hover:text-white transition">
     <i data-lucide="trash-2" class="w-4"></i>
     </button>
-
+</div>
 </td>
             </tr>`;
     });
@@ -685,4 +694,9 @@ function showToast(type, title, message) {
 
 function closeToast() {
   document.getElementById("toastNotification").classList.add("hidden");
+}
+
+//
+function toggleMenu() {
+  document.getElementById("mobileMenu").classList.toggle("hidden");
 }
