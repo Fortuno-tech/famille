@@ -376,12 +376,19 @@ window.switchTab = (id) => {
 };
 
 window.checkAdminAccess = () => {
-  if (prompt("Admin PIN:") === PIN_SECRET) {
-    isAdmin = true;
-    window.switchTab("admin");
-    renderAnnouncements();
-    renderMeetings();
-  }
+  document.getElementById("adminModal").classList.remove("hidden");
+
+  document.getElementById("adminModal").classList.add("flex");
+
+  document.getElementById("adminPin").value = "";
+
+  document.getElementById("adminError").classList.add("hidden");
+
+  setTimeout(() => {
+    document.getElementById("adminPin").focus();
+  }, 100);
+
+  lucide.createIcons();
 };
 function toggleTheme() {
   const body = document.documentElement;
@@ -699,4 +706,34 @@ function closeToast() {
 //
 function toggleMenu() {
   document.getElementById("mobileMenu").classList.toggle("hidden");
+}
+
+//
+function closeAdminModal() {
+  document.getElementById("adminModal").classList.add("hidden");
+
+  document.getElementById("adminModal").classList.remove("flex");
+}
+
+//
+function validateAdminPin() {
+  const pin = document.getElementById("adminPin").value;
+
+  if (pin === PIN_SECRET) {
+    isAdmin = true;
+
+    closeAdminModal();
+
+    switchTab("admin");
+
+    renderAnnouncements();
+
+    renderMeetings();
+  } else {
+    document.getElementById("adminError").classList.remove("hidden");
+
+    document.getElementById("adminPin").value = "";
+
+    document.getElementById("adminPin").focus();
+  }
 }

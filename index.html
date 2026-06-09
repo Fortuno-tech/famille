@@ -125,14 +125,16 @@
       <div class="max-w-7xl mx-auto">
         <div class="flex justify-between items-center">
           <!-- LOGO -->
-          <h1 class="flex items-center gap-2 font-bold text-sm sm:text-base md:text-xl leading-tight flex-1 min-w-0">
-  <i data-lucide="wallet" class="w-5 h-5 shrink-0"></i>
+          <h1
+            class="flex items-center gap-2 font-bold text-sm sm:text-base md:text-xl leading-tight flex-1 min-w-0"
+          >
+            <i data-lucide="wallet" class="w-5 h-5 shrink-0"></i>
 
-  <span class="break-words">
-    Rindrandamina hoany la Famille
-    <span class="text-indigo-300 font-normal">2026</span>
-  </span>
-</h1>
+            <span class="break-words">
+              Rindrandamina hoany la Famille
+              <span class="text-indigo-300 font-normal">2026</span>
+            </span>
+          </h1>
 
           <!-- MENU PC -->
           <div
@@ -188,12 +190,12 @@
               <i data-lucide="lock" class="w-4"></i> Admin
             </button>
             <button
-  id="menuBtn"
-  onclick="toggleMenu()"
-  class="lg:hidden p-2 rounded-lg hover:bg-indigo-600 shrink-0"
->
-  <i data-lucide="menu"></i>
-</button>
+              id="menuBtn"
+              onclick="toggleMenu()"
+              class="lg:hidden p-2 rounded-lg hover:bg-indigo-600 shrink-0"
+            >
+              <i data-lucide="menu"></i>
+            </button>
           </div>
 
           <!-- Bouton Hamburger -->
@@ -969,6 +971,53 @@
             class="px-4 py-2 bg-rose-600 text-white rounded-lg hover:bg-rose-700"
           >
             Fafana
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN PIN MODAL -->
+    <div
+      id="adminModal"
+      class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50"
+    >
+      <div class="bg-white rounded-2xl p-6 w-[95%] max-w-sm shadow-xl">
+        <div class="flex items-center gap-3 mb-4">
+          <div
+            class="w-12 h-12 rounded-full bg-indigo-100 flex items-center justify-center"
+          >
+            <i data-lucide="lock" class="text-indigo-600"></i>
+          </div>
+
+          <h2 class="text-xl font-bold">Accès Administrateur</h2>
+        </div>
+
+        <p class="text-slate-500 mb-4">Entrer le code PIN administrateur.</p>
+
+        <input
+          id="adminPin"
+          type="password"
+          placeholder="******"
+          class="w-full border rounded-lg p-3 outline-none focus:border-indigo-600"
+        />
+
+        <p id="adminError" class="hidden text-red-500 text-sm mt-2">
+          PIN incorrect.
+        </p>
+
+        <div class="flex justify-end gap-2 mt-6">
+          <button
+            onclick="closeAdminModal()"
+            class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300"
+          >
+            Annuler
+          </button>
+
+          <button
+            onclick="validateAdminPin()"
+            class="px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700"
+          >
+            Valider
           </button>
         </div>
       </div>
